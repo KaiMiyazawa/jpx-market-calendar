@@ -1,9 +1,10 @@
 from datetime import date, datetime, time, timedelta
 import holidays
 from ics import Calendar, Event
+import pytz
 
 YEAR = 2026
-TZ = "Asia/Tokyo"
+TZ = pytz.timezone("Asia/Tokyo")
 
 jp_holidays = holidays.Japan(years=[YEAR])
 calendar = Calendar()
@@ -25,18 +26,18 @@ def is_market_day(d: date) -> bool:
 d = start
 while d <= end:
     if is_market_day(d):
+        # 午前
         morning = Event()
         morning.name = "日本株 午前立会"
-        morning.begin = datetime.combine(d, time(9, 0)).isoformat()
-        morning.end = datetime.combine(d, time(11, 30)).isoformat()
-        morning.description = "JPX/TSE morning trading session"
+        morning.begin = TZ.localize(datetime.combine(d, time(9, 0)))
+        morning.end = TZ.localize(datetime.combine(d, time(11, 30)))
         calendar.events.add(morning)
 
+        # 午後
         afternoon = Event()
         afternoon.name = "日本株 午後立会"
-        afternoon.begin = datetime.combine(d, time(12, 30)).isoformat()
-        afternoon.end = datetime.combine(d, time(15, 30)).isoformat()
-        afternoon.description = "JPX/TSE afternoon trading session"
+        afternoon.begin = TZ.localize(datetime.combine(d, time(12, 30)))
+        afternoon.end = TZ.localize(datetime.combine(d, time(15, 30)))
         calendar.events.add(afternoon)
 
     d += timedelta(days=1)
